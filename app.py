@@ -12,44 +12,60 @@ ROOT = Path(__file__).resolve().parent
 
 
 def check_password() -> bool:
-    """Simple password gate for hosted deployments.
+    """Simple auth gate for hosted deployments.
 
-    - Local/no password configured: allow access (convenient for local use).
-    - Hosted: set APP_PASSWORD in .streamlit/secrets.toml or Streamlit Cloud Secrets.
+    Secrets supported (Streamlit Cloud / .streamlit/secrets.toml):
+      - APP_USERNAME + APP_PASSWORD  -> username & password login
+      - APP_PASSWORD only            -> legacy password-only login
+      - neither set                  -> no auth (local convenience)
     """
-    configured = ""
+    configured_pw = ""
+    configured_user = ""
     try:
-        configured = str(st.secrets.get("APP_PASSWORD", "")).strip()
+        configured_pw = str(st.secrets.get("APP_PASSWORD", "")).strip()
+        configured_user = str(st.secrets.get("APP_USERNAME", "")).strip()
     except Exception:
-        configured = ""
+        configured_pw = ""
+        configured_user = ""
 
-    if not configured:
+    if not configured_pw:
         with st.sidebar:
             st.warning(
                 "APP_PASSWORD belum diset. App berjalan tanpa login. "
-                "Untuk deploy, set APP_PASSWORD di Secrets.",
+                "Untuk deploy, set APP_PASSWORD (dan opsional APP_USERNAME) di Secrets.",
                 icon="⚠️",
             )
         return True
 
     if st.session_state.get("auth_ok"):
         with st.sidebar:
+            user_label = st.session_state.get("auth_user", "")
+            if user_label:
+                st.caption(f"Login sebagai: **{user_label}**")
             if st.button("Logout", use_container_width=True):
                 st.session_state.auth_ok = False
+                st.session_state.auth_user = ""
                 st.rerun()
         return True
 
     st.title("🔒 Invoice PDF Extractor")
-    st.caption("Masukkan password untuk lanjut.")
+    st.caption("Masukkan kredensial untuk lanjut.")
     with st.form("login_form", clear_on_submit=False):
+        username = ""
+        if configured_user:
+            username = st.text_input("Username")
         pw = st.text_input("Password", type="password")
         submitted = st.form_submit_button("Login", type="primary")
+
     if submitted:
-        if hmac.compare_digest(pw, configured):
+        pw_ok = hmac.compare_digest(pw, configured_pw)
+        user_ok = hmac.compare_digest(username, configured_user) if configured_user else True
+        if pw_ok and user_ok:
             st.session_state.auth_ok = True
+            st.session_state.auth_user = username or "user"
             st.rerun()
         else:
-            st.error("Password salah.")
+            st.error("Username atau password salah." if configured_user else "Password salah.")
     st.stop()
 
 
@@ -131,6 +147,20 @@ def df_to_csv_bytes(df: pd.DataFrame) -> bytes:
     return df.to_csv(index=False).encode("utf-8-sig")
 
 
+def _first_numeric_total(df: pd.DataFrame, candidates: list[str]):
+    """Return (column_name, total) for the first matching numeric column."""
+    for col in candidates:
+        if col not in df.columns:
+            continue
+        series = pd.to_numeric(
+            df[col].astype(str).str.replace(r"[^0-9.\-]", "", regex=True),
+            errors="coerce",
+        )
+        if series.notna().any():
+            return col, float(series.fillna(0).sum())
+    return None, None
+
+
 st.set_page_config(page_title="Invoice PDF Extractor", page_icon="📄", layout="wide")
 check_password()
 
@@ -144,9 +174,6 @@ with st.sidebar:
         options=list(PUBLISHERS.keys()),
         format_func=lambda k: PUBLISHERS[k]["label"],
     )
-    st.markdown("---")
-    st.markdown("**Output**")
-    show_raw_cols = st.checkbox("Tampilkan nama kolom asli", value=True)
     st.markdown("---")
     st.caption(
         "Script dijalankan lokal dari folder project ini. "
@@ -198,10 +225,16 @@ if extract_clicked and uploaded is not None:
     df = rows_to_dataframe(rows)
     st.success(f"Berhasil extract **{len(df)}** baris dari `{uploaded.name}` ({publisher}).")
 
-    m1, m2, m3 = st.columns(3)
+    qty_col, qty_total = _first_numeric_total(df, ["qty", "qty_shp", "qty_ord"])
+    amt_col, amt_total = _first_numeric_total(
+        df, ["nett_amount", "amount", "total", "unit_price", "price", "list_price"]
+    )
+
+    m1, m2, m3, m4 = st.columns(4)
     m1.metric("Rows", len(df))
     m2.metric("Columns", len(df.columns))
-    m3.metric("Publisher", publisher)
+    m3.metric(f"Total Qty{f' ({qty_col})' if qty_col else ''}", f"{qty_total:,.0f}" if qty_total is not None else "—")
+    m4.metric(f"Total Amount{f' ({amt_col})' if amt_col else ''}", f"{amt_total:,.2f}" if amt_total is not None else "—")
 
     st.dataframe(df, use_container_width=True, hide_index=True)
 
@@ -227,9 +260,6 @@ if extract_clicked and uploaded is not None:
             mime="text/csv",
             use_container_width=True,
         )
-
-    with st.expander("Preview raw rows (dict)"):
-        st.json(rows[:20])
 
 elif uploaded is None:
     st.info("Upload satu PDF invoice untuk mulai.")
