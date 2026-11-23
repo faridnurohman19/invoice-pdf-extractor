@@ -167,32 +167,20 @@ check_password()
 st.title("📄 Invoice PDF Extractor")
 st.caption("Upload PDF invoice, pilih publisher, lalu extract ke tabel / XLSX / CSV.")
 
-with st.sidebar:
-    st.header("Pengaturan")
-    publisher = st.selectbox(
-        "Publisher / Format",
-        options=list(PUBLISHERS.keys()),
-        format_func=lambda k: PUBLISHERS[k]["label"],
-    )
-    st.markdown("---")
-    st.caption(
-        "Script dijalankan lokal dari folder project ini. "
-        "PDF diproses sementara (temp file) dan tidak disimpan permanen oleh app."
-    )
+publisher = st.selectbox(
+    "Publisher / Format",
+    options=list(PUBLISHERS.keys()),
+    format_func=lambda k: PUBLISHERS[k]["label"],
+)
 
 pub = PUBLISHERS[publisher]
 script_path: Path = pub["path"]
 
-col1, col2 = st.columns([2, 1])
-with col1:
-    uploaded = st.file_uploader("Upload PDF invoice", type=["pdf"], accept_multiple_files=False)
-with col2:
-    st.markdown("**Script**")
-    st.code(str(script_path.relative_to(ROOT)), language="text")
-    if script_path.exists():
-        st.success("Script ditemukan", icon="✅")
-    else:
-        st.error("Script tidak ditemukan", icon="❌")
+uploaded = st.file_uploader("Upload PDF invoice", type=["pdf"], accept_multiple_files=False)
+if script_path.exists():
+    st.caption(f"Script: `{script_path.relative_to(ROOT)}` · PDF diproses sementara dan tidak disimpan permanen oleh app.")
+else:
+    st.error(f"Script tidak ditemukan: `{script_path.relative_to(ROOT)}`", icon="❌")
 
 extract_clicked = st.button("Extract", type="primary", disabled=uploaded is None or not script_path.exists())
 
