@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+
+# Outputs
+*.xlsx
+*.csv
+
+# PDF invoice files - keep out of version control (may contain sensitive data)
+*.pdf
+*.PDF
+*.Pdf
+
+# Project-local
+amz-shipment-detail-extract/
