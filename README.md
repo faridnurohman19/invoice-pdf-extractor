@@ -5,6 +5,7 @@ Aplikasi Streamlit sederhana untuk extract data dari PDF invoice berdasarkan pub
 ## Publisher yang didukung
 - **AIS** — `extractor-pdf-ais/extract_ais.py`
 - **LWW US** — `extractor-pdf-lwwus/extract_lwwus.py`
+- **PRN UK** — `extractor-pdf-prnuk/extract_prnuk.py`
 - **TNF UK** — `extractor-pdf-tnfuk/extract_tnfuk.py`
 - **TNF US** — `extractor-pdf-tnfus/extract_tnfus.py`
 - **Wiley UK** — `extractor-pdf-wileyuk/extract_wileyuk.py`

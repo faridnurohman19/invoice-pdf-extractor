@@ -97,6 +97,11 @@ PUBLISHERS = {
         "module": "extract_wileyuk",
         "label": "Wiley UK (John Wiley & Sons UK)",
     },
+    "PRN UK": {
+        "path": ROOT / "extractor-pdf-prnuk" / "extract_prnuk.py",
+        "module": "extract_prnuk",
+        "label": "PRN UK (Pearson Education UK)",
+    },
 }
 
 
@@ -121,13 +126,18 @@ def rows_to_dataframe(rows):
     df = pd.DataFrame(rows)
     # Normalize column order to be stable/readable; keep any extra cols at end.
     preferred = [
-        "order_ref", "order_reference", "invoice", "qty", "qty_ord", "qty_shp",
-        "isbn", "binding", "st", "title", "description",
+        "order_ref", "order_reference", "po", "invoice", "qty", "qty_ord", "qty_shp",
+        "isbn", "binding", "st", "title", "description", "country",
         "price", "list_price", "discount", "discount_percent", "unit_price",
-        "discount_sgd", "nett_amount", "amount", "total",
+        "net_price", "discount_sgd", "nett_amount", "tax", "amount", "total", "line_total",
+        "source_pdf",
     ]
     cols = [c for c in preferred if c in df.columns] + [c for c in df.columns if c not in preferred]
-    return df[cols]
+    df = df[cols]
+    # helper-only column (nama file temp saat dipanggil dari app)
+    if "source_pdf" in df.columns:
+        df = df.drop(columns=["source_pdf"])
+    return df
 
 
 def df_to_xlsx_bytes(df: pd.DataFrame, sheet_name: str = "Extracted") -> bytes:
@@ -215,7 +225,7 @@ if extract_clicked and uploaded is not None:
 
     qty_col, qty_total = _first_numeric_total(df, ["qty", "qty_shp", "qty_ord"])
     amt_col, amt_total = _first_numeric_total(
-        df, ["nett_amount", "amount", "total", "unit_price", "price", "list_price"]
+        df, ["line_total", "nett_amount", "amount", "total", "unit_price", "price", "list_price"]
     )
 
     m1, m2, m3, m4 = st.columns(4)
