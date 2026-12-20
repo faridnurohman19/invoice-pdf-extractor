@@ -6,7 +6,7 @@ Ekstrak **Order Reference | Qty | ISBN | Price | Discount (%) | Amount** dari in
 ```bash
 pip install pypdf openpyxl
 ```
-Dependencies: `pypdf` (baca + layout) & `openpyxl` (tulis XLSX). Sudah terinstall di venv Hermes.
+Dependencies: `pypdf` (baca + layout) & `openpyxl` (tulis XLSX). Install dengan `pip install pypdf openpyxl`.
 
 ## GUI (default, no args)
 ```bash
@@ -17,21 +17,21 @@ Atau double-click. File picker → pilih **banyak PDF** → checklist output (de
 ## CLI
 ```bash
 # Satu PDF, XLSX + CSV di folder sama
-python extract_tnfus.py INV-6689423011.PDF --dest ./out --out-csv
+python extract_tnfus.py invoice.pdf --dest ./out --out-csv
 
 # Legacy positional
-python extract_tnfus.py INV-6689423011.PDF /tmp/out.csv /tmp/out.xlsx  # (tidak dipakai)
+python extract_tnfus.py invoice.pdf /tmp/out.csv /tmp/out.xlsx  # (tidak dipakai)
 
 # Hanya XLSX
-python extract_tnfus.py --pdf INV-6689423011.PDF --dest ./out
+python extract_tnfus.py --pdf invoice.pdf --dest ./out
 ```
 
 ## Output
-File dinamai sesuai nama PDF (`INV-6689423011.xlsx` / `.csv`) → `--dest` (default: folder PDF). Kolom:
+File dinamai sesuai nama PDF (`invoice.xlsx` / `.csv`) → `--dest` (default: folder PDF). Kolom:
 
 | Order Reference | Qty | ISBN        | Price | Discount (%) | Amount |
 |-----------------|-----|-------------|-------|--------------|--------|
-| 02000536        | 7   | 9781630919504 | 40.37   | 0.0           | 282.59 |
+| 00000001        | 1   | 9780000000000 | 10.00   | 0.0           | 10.00 |
 
 - ISBN disimpan sebagai **teks** (`@`), tidak terpotong jadi scientific notation.
 - Harga/amount numerik, tanpa koma ribuan.

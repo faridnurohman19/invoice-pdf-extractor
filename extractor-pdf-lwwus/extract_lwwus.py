@@ -23,15 +23,15 @@ except ImportError:
 import openpyxl
 
 # Header:  ACCOUNT      INVOICE   PO          INVOICE DATE   TERMS         DUE DATE
-# 000234024166 K4556409 PO-000480 02/04/26 120 DAYS NET 06/05/26
+# 000000000000 A0000000 PO-000000 01/01/26 120 DAYS NET 02/01/26
 HDR_ROW = re.compile(
     r'^\s*(\d{9,12})\s+([A-Za-z]\d+)\s+(PO-?\d+)\s+'
     r'(\d{2}/\d{2}/\d{2})\s+(.+?)\s+(\d{2}/\d{2}/\d{2})\s*$'
 )
 
 # Data row:  QTY ORD  QTY SHP  DESCRIPTION...  ITEM NBR  [ST]  UNIT US  DISC%  ITEM TOTAL
-#  10  10  FNDS OF OSTEOPTH MED 5E  9781975198640  179.99  30.000  1,259.93
-#  3  3  ATHLETIC TRAINING EXAM  9780781780520  DS  94.99  50.000  142.49
+#  10  10  SAMPLE BOOK TITLE ONE  9780000000001  179.99  30.000  1,259.93
+#  3  3  SAMPLE BOOK TITLE TWO  9780000000002  DS  94.99  50.000  142.49
 ROW_RE = re.compile(
     r'^\s*(\d+)\s+(\d+)\s+'                       # 1 qty ord, 2 qty shp
     r'(.+?)\s+'                                    # 3 description

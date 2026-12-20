@@ -22,9 +22,9 @@ except ImportError:
 import openpyxl
 
 # TNF US data row pattern (after skipping leading "T&F Books Sale")
-# Example line: '  T&F Books Sale         7       9781630919504    Everyday Assessment for Special      40.37       0.000%        282.59         0.00         0.00'
+# Example line: '  T&F Books Sale         7       9780000000001    Sample Book Title One      40.37       0.000%        282.59         0.00         0.00'
 # We'll split by 2+ spaces and ignore empty.
-# Expected fields after split: ['T&F', 'Books', 'Sale', '7', '9781630919504', 'Everyday', 'Assessment', 'for', 'Special', '40.37', '0.000%', '282.59', '0.00', '0.00']
+# Expected fields after split: ['T&F', 'Books', 'Sale', '7', '9780000000001', 'Sample', 'Book', 'Title', 'One', '40.37', '0.000%', '282.59', '0.00', '0.00']
 # That's messy because title is split.
 # Better: use regex that captures quantity, isbn, title (non-price), price, discount, net, tax, extra.
 # Let's define regex:

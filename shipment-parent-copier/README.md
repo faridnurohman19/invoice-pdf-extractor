@@ -13,8 +13,6 @@ shipment-parent-copier/
 └── README.md
 ```
 
-Asal: `~/.hermes/profiles/kerja/shipment_copier.py` (canonical sekarang pindah ke sini).
-
 ## Cara pakai
 
 ### GUI (default, double-click / tanpa argumen)
@@ -52,4 +50,3 @@ python shipment_copier.py --source "D:/Folder A" --dest "D:/Hasil" --ids-file id
 ## Catatan
 
 - OneDrive path dengan spasi aman (pakai `Path`).
-- Kalau mau balikin ke `kerja/`, file asli masih ada di `~/.hermes/profiles/kerja/` — tapi ke depan edit yang di sini.

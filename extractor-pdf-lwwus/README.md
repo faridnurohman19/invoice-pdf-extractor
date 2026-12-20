@@ -3,9 +3,9 @@
 Offline script to extract data from Wolters Kluwer Health / LIPPINCOTT WILLIAMS & WILKINS (LWW) invoices.
 
 ## Columns extracted
-- **Order Ref** — Account number (e.g. 000234024166)
-- **Invoice** — Invoice number (e.g. K4556409)
-- **PO** — Purchase Order number (e.g. PO-000480)
+- **Order Ref** — Account number
+- **Invoice** — Invoice number
+- **PO** — Purchase Order number (PO-xxxx)
 - **Qty Ord** — Quantity ordered
 - **Qty Shp** — Quantity shipped
 - **ST** — Status code (DS = Discontinued/Set, blank = normal) — optional field
@@ -75,10 +75,4 @@ Frozen header row, auto-filter enabled.
 
 ## Verified totals (sample PDFs)
 
-| PDF | Rows | Total |
-|-----|------|-------|
-| INV-000234024166_000007316742_0001.pdf | 87 | $66,783.93 |
-| INV-000234024166_000007506338_0001.pdf | 138 | $166,177.27 |
-| INV-000234024166_000007597515_0001.pdf | 2 | $1,672.00 |
-| INV-000234024166_000007625770_0001.pdf | 129 | $154,680.97 |
-| 000234024166_000007650333_0001.pdf | 100 | $75,604.67 |
+Verified against several sample invoice PDFs: extracted row counts and line totals match the invoice subtotals. Sample inputs are excluded from version control.

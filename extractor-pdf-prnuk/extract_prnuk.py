@@ -5,8 +5,8 @@ Kolom: Purchase Order Number | ISBN | ISBN_UK | Product Description |
        Qty | List Price | Discount % | Net Price | Tax | Line Total | Invoice
 Engine: pypdf (text mode) + regex per baris, offline tanpa OCR.
 Dua layout yang didukung:
-  A. layout 2026  -> "PO-000571 IF 9780131177055 Title US 14 47.99 50 23.99 0.00 335.86"
-  B. layout 2025  -> "13510031 PO-000472 978032196551" + "6" + judul + "US 28 20.09 20.09 0.00 562.52"
+  A. layout 2026  -> "PO-000000 IF 9780000000001 Sample Title US 14 47.99 50 23.99 0.00 335.86"
+  B. layout 2025  -> "00000000 PO-000000 978000000000" + "1" + judul + "US 28 20.09 20.09 0.00 562.52"
      (ISBN terpotong 12+1 digit, Discount % kosong kalau 0%)
 GUI (no args) : pilih PDF -> XLSX default -> Extract
 CLI           : python extract_prnuk.py <pdf> [--dest DIR] [--out-csv] [--combine]
@@ -47,7 +47,7 @@ PO_HDR_RE = re.compile(r"Purchase Order Number\s*:\s*(.+)", re.I)
 # Layout A: baris data diawali PO + ISBN-13 (judul bisa nyambung di baris yg sama)
 NEW_START_RE = re.compile(r"^\s*(PO-\S+.*?)\s+(97[89]\d{10})\b\s*(.*)$")
 
-# Layout B: "13510031 PO-000472 978032196551" (ISBN kepotong 12 digit)
+# Layout B: "00000000 PO-000000 978000000000" (ISBN kepotong 12 digit)
 OLD_START_RE = re.compile(r"^\s*(\d{6,})\s+(PO-\S+)\s+(\d{9,12})\s*$")
 ISBN_TAIL_RE = re.compile(r"^\s*(\d{1,3})\s*$")
 
@@ -151,7 +151,7 @@ def _consume_row(lines, i):
     else:
         po_raw, isbn = old_m.group(2), old_m.group(3)
         nxt = i + 1
-        # lanjutkan ISBN yang terpotong (mis. "978032196551" + "6")
+        # lanjutkan ISBN yang terpotong (mis. "978000000000" + "1")
         if len(isbn) < 13 and nxt < len(lines):
             m2 = ISBN_TAIL_RE.match(lines[nxt])
             if m2:

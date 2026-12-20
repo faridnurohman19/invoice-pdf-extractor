@@ -72,6 +72,11 @@ def check_password() -> bool:
 
 # Publisher registry: display name -> (module file path, module name)
 PUBLISHERS = {
+    "DEMO": {
+        "path": ROOT / "extractor-pdf-demo" / "extract_demo_invoice.py",
+        "module": "extract_demo_invoice",
+        "label": "DEMO — fictional invoice (try it)",
+    },
     "AIS": {
         "path": ROOT / "extractor-pdf-ais" / "extract_ais.py",
         "module": "extract_ais",

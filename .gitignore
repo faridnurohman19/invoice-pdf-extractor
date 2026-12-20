@@ -14,6 +14,8 @@ venv/
 *.pdf
 *.PDF
 *.Pdf
+!extractor-pdf-demo/demo_invoices/*.pdf
+!extractor-pdf-demo/demo_invoices/*.PDF
 
 # Project-local
 amz-shipment-detail-extract/
